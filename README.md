@@ -14,6 +14,8 @@
     3. card owner disputes the deposit, balance `$-10`
     4. credit card company does chargeback: user gets their `$10` back from the platform, balance `$-10`, account locked and loss is recorded 
 
+- Numbers with with more than 4 digits after decimal point are rejected as per spec
+    - this includes e.g. 1.00000, we don't interpret this as 1.0000, but treat the row as faulty
 
 ### Design choices
 
