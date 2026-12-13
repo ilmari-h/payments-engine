@@ -51,15 +51,15 @@ where
                 ledger.entry(record.get_client()).or_default();
 
                 let transaction: &dyn Transaction = match record {
-                    TxRecord::Deposit { client, tx, amount: Amount(amount) } => {
+                    TxRecord::Deposit { client, tx, amount } => {
                         &transactions::Deposit{
                             transaction: tx,
                             client: client,
-                            amount: amount,
+                            amount: amount.value(),
                         }
                     },
-                    TxRecord::Withdrawal { client, tx, amount: Amount(amount) } => {
-                        &transactions::Withdrawal { transaction: tx, client: client, amount: amount }
+                    TxRecord::Withdrawal { client, tx, amount } => {
+                        &transactions::Withdrawal { transaction: tx, client: client, amount: amount.value() }
                     },
                     TxRecord::Dispute { client, tx } => {
                        &transactions::Dispute { client: client, transaction: tx }

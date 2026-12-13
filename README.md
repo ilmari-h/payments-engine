@@ -11,3 +11,35 @@
     3. card owner disputes the deposit, balance $-10
     4. credit card company does chargeback: user gets their $10 back from the platform, balance $-10, account locked and loss is recorded 
 
+
+### Design choices
+
+I use serde to enforce correctness of inputs and outputs at the boundaries. Deserialization and serialization in `src/tx_record.rs` and created one custom type `Amount` for ensuring amounts have correct decimal precision and are not negative (`NonNegativeAmount`) in `src/amount.rs`.
+
+Internally, the implementation uses `Decimal` for balance arithmetic. I thought of converting them to integers and doing integer math, converting to decimal representation at boundaries, but this seemed like over-engineering and I wanted to spare the reader from that. Decimals should be safe so long as no higher precision numbers slip into the system, which the `Amount` struct being used for deserialization, should enforce.
+
+The most important part of the implementation is in the `Transaction` trait and its implementations inside `src/transactions`.
+Each transaction type implements this trait in its own file in that directory.
+There is a sort of contract definition for the implementor to abide by documented in the comment of `Transaction::run`.
+
+```rs
+pub trait Transaction {
+
+    /// Attempt to run an instruction against the latest ledger state and successfully executed, past transactions.
+    /// Only mutates `ledger` when returns `Ok`
+    /// Only mutates `disputed` and `reverted` fields in `tx_history`, never transaction content.
+    fn run(
+        &self,
+        ledger: &mut HashMap<u16, crate::Account>,
+        tx_history: &mut HashMap<u32, TxHistoryEntry>
+    ) -> Result<(), Error>;
+}
+```
+
+Basically, the implementations are not allowed to mutate the mutable references to `ledger` and `tx_history` unless they return `Ok`.
+This I could've done a better job of enforcing by splitting the `run` into 2 different functions: 1 that checks if the transaction can complete and returns its effect. And another function that commits the effect of the transaction into `ledger` and `tx_history`. Then `run` could've only had immutable references as inputs. This again felt like over-engineering so I went with the 1 function that takes `mutable` references and implementations make sure to only mutate if return type is `Ok`.
+
+### AI use
+
+Agent conversation logs are in the `ai-chats` folder. There is additionally a script `render-logs.sh` that I asked Claude to produce to reformat and remove internal context from the raw log files.
+

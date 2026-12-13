@@ -18,17 +18,7 @@ impl FromStr for Amount {
         if amount.scale() > AMOUNT_DECIMAL_DIGITS {
             return Err(format!("amount {amount} has more than {AMOUNT_DECIMAL_DIGITS} digits after the decimal point"))
         }
-        if amount.is_sign_negative() {
-            return Err("amount is negative".to_string())
-        }
         Ok(Amount(amount))
-    }
-}
-
-impl<'de> Deserialize<'de> for Amount {
-    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        let raw = String::deserialize(d)?;
-        raw.trim().parse().map_err(de::Error::custom)
     }
 }
 
@@ -42,5 +32,34 @@ impl Serialize for Amount {
             )));
         }
         s.collect_str(&format_args!("{a:.prec$}", prec = AMOUNT_DECIMAL_DIGITS as usize))
+    }
+}
+
+// zero is allowed
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct NonNegativeAmount(Amount);
+
+impl NonNegativeAmount {
+    pub fn value(self) -> Decimal {
+        self.0.0
+    }
+}
+
+impl FromStr for NonNegativeAmount {
+    type Err = String;
+
+    fn from_str(raw: &str) -> Result<Self, Self::Err> {
+        let amount: Amount = raw.parse()?;
+        if amount.0.is_sign_negative() {
+            return Err("amount is negative".to_string())
+        }
+        Ok(NonNegativeAmount(amount))
+    }
+}
+
+impl<'de> Deserialize<'de> for NonNegativeAmount {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let raw = String::deserialize(d)?;
+        raw.trim().parse().map_err(de::Error::custom)
     }
 }

@@ -6,7 +6,7 @@ use anyhow::anyhow;
 use rust_decimal::Decimal;
 use serde::Deserialize;
 
-use crate::amount::Amount;
+use crate::amount::NonNegativeAmount;
 
 #[derive(Debug, Clone, Copy, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -25,7 +25,7 @@ pub struct CsvRow {
     pub tx_type: TxType,
     pub client: u16,
     pub tx: u32,
-    pub amount: Option<Amount>,
+    pub amount: Option<NonNegativeAmount>,
 }
 
 pub fn read_records<R: io::Read>(
@@ -41,12 +41,12 @@ pub enum TxRecord {
     Deposit {
         client: u16,
         tx: u32,
-        amount: Amount,
+        amount: NonNegativeAmount,
     },
     Withdrawal {
         client: u16,
         tx: u32,
-        amount: Amount,
+        amount: NonNegativeAmount,
     },
     Dispute {
         client: u16,
@@ -66,7 +66,7 @@ pub enum TxRecord {
 impl TxRecord {
     pub fn get_deposit_amount(&self) -> Option<Decimal> {
         match self {
-            TxRecord::Deposit { amount: Amount(amount), .. } => Some(*amount),
+            TxRecord::Deposit { amount, .. } => Some(amount.value()),
             _ => None,
         }
     }
