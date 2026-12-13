@@ -219,9 +219,22 @@ fn double_dispute() {
 #[test]
 fn dispute_after_funds_withdrawn() {
     let out = run(vec![deposit(1, 1, "5.0"), withdrawal(1, 2, "4.0"), dispute(1, 1)]);
-    out.assert_errors(&["disputed amount already withdrawn"]);
-    out.assert_account(1, "1.0", "0", false);
-    out.assert_deposit_in_history(1, false, false);
+    out.assert_errors(&[]);
+    out.assert_account(1, "-4.0", "5.0", false);
+    out.assert_deposit_in_history(1, true, false);
+}
+
+#[test]
+fn chargeback_after_funds_withdrawn() {
+    let out = run(vec![
+        deposit(1, 1, "5.0"),
+        withdrawal(1, 2, "4.0"),
+        dispute(1, 1),
+        chargeback(1, 1),
+    ]);
+    out.assert_errors(&[]);
+    out.assert_account(1, "-4.0", "0", true);
+    out.assert_deposit_in_history(1, true, true);
 }
 
 // ---- resolves ----

@@ -34,10 +34,8 @@ impl Transaction for Dispute {
         let account: &mut Account= ledger.get_mut(&self.client)
             .ok_or(anyhow::anyhow!("client {} has no account",self.client))?;
 
+        // available can go negative
         let available_after = account.available.checked_sub(disputed_amount).ok_or(anyhow::anyhow!("overflow"))?;
-        if available_after.is_sign_negative() {
-            anyhow::bail!("disputed amount already withdrawn");
-        }
         let held_after = account.held.checked_add(disputed_amount).ok_or(anyhow::anyhow!("overflow"))?;
         account.available = available_after;
         account.held = held_after;
