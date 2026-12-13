@@ -46,26 +46,26 @@ where
     for result in records {
         match result {
             Ok(record) => {
-                let transaction: Box<dyn Transaction> = match record {
+                let transaction: &dyn Transaction = match record {
                     TxRecord::Deposit { client, tx, amount: Amount(amount) } => {
-                        Box::new(transactions::Deposit{
+                        &transactions::Deposit{
                             transaction: tx,
                             client: client,
                             amount: amount,
-                        })
+                        }
                     },
                     TxRecord::Withdrawal { client, tx, amount: Amount(amount) } => {
-                        Box::new( transactions::Withdrawal { transaction: tx, client: client, amount: amount })
+                        &transactions::Withdrawal { transaction: tx, client: client, amount: amount }
                     },
                     TxRecord::Dispute { client, tx } => {
-                        Box::new(transactions::Dispute { client: client, transaction: tx })
+                       &transactions::Dispute { client: client, transaction: tx }
                     },
                     TxRecord::Resolve { client, tx } => {
-                        Box::new(transactions::Resolve { client: client, transaction: tx })
+                        &transactions::Resolve { client: client, transaction: tx }
                     },
 
                     TxRecord::Chargeback { client, tx } => {
-                        Box::new(transactions::Chargeback { client: client, transaction: tx })
+                        &transactions::Chargeback { client: client, transaction: tx }
                     }
                 };
                 if let Err(err) = transaction.run(ledger, transaction_history) {
