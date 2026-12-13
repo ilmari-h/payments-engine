@@ -46,6 +46,10 @@ where
     for result in records {
         match result {
             Ok(record) => {
+
+                // Ensure client exists
+                ledger.entry(record.get_client()).or_default();
+
                 let transaction: &dyn Transaction = match record {
                     TxRecord::Deposit { client, tx, amount: Amount(amount) } => {
                         &transactions::Deposit{

@@ -162,7 +162,7 @@ fn duplicate_deposit_tx_id_other_client() {
     out.assert_errors(&["transaction 1 already processed"]);
     out.assert_account(1, "1.0", "0", false);
     assert_eq!(out.history[&1].content.get_client(), 1);
-    assert!(!out.ledger.contains_key(&2), "rejected deposit must not create an account");
+    out.assert_account(2, "0", "0", false);
 }
 
 #[test]
@@ -556,5 +556,5 @@ deposit,1,1,79228162514264337593543950336
 fn duplicate_withdrawal_tx_id_unknown_client() {
     let out = run(vec![deposit(1, 1, "1.0"), withdrawal(2, 1, "1.0")]);
     out.assert_errors(&["transaction 1 already processed"]);
-    assert!(!out.ledger.contains_key(&2), "rejected duplicate must not create an account");
+    out.assert_account(2, "0", "0", false);
 }

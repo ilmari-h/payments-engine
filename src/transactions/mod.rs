@@ -31,8 +31,7 @@ impl TxHistoryEntry {
 pub trait Transaction {
 
     /// Attempt to run an instruction against the latest ledger state and successfully executed, past transactions.
-    /// Only mutates `ledger` when returns `Ok`, except that a deposit or withdrawal
-    /// for an unknown client creates its empty account even when it fails on the balance.
+    /// Only mutates `ledger` when returns `Ok`
     /// Only mutates `disputed` and `reverted` fields in `tx_history`, never transaction content.
     fn run(
         &self,

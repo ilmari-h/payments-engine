@@ -21,7 +21,8 @@ impl Transaction for Withdrawal {
             anyhow::bail!("transaction {} already processed", self.transaction);
         }
 
-        let account: &mut Account= ledger.entry(self.client).or_default();
+        let account: &mut Account = ledger.get_mut(&self.client)
+            .ok_or(anyhow::anyhow!("client {} has no account", self.client))?;
 
         if account.locked {
             anyhow::bail!("client {} account is locked", self.client);
