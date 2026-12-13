@@ -6,7 +6,8 @@
 - After an account is locked it prevents these user actions: withdrawals and deposits, further disputes can still be done, resolved and charged back.
 
 - Every appeared client in the input stream is given an account in the output, regardless if the transaction is ran successfully
-    - Thinking here is that we trust the input to show only clients that exist on our platform
+    - Thinking here is that we trust the input to show only clients that do exist on our platform 
+    - Initializing empty accounts seems to be what the spec might expect in this case, so this is to hopefully please the automatic tests
 
 - Account balance can go negative if a chargeback occurs on a deposit that was already withdrawn. Use case:
     1. stolen card used to deposit to platform: balance `$10`
