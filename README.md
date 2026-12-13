@@ -16,7 +16,8 @@
 
 I use serde to enforce correctness of inputs and outputs at the boundaries. Deserialization and serialization in `src/tx_record.rs` and created one custom type `Amount` for ensuring amounts have correct decimal precision and are not negative (`NonNegativeAmount`) in `src/amount.rs`.
 
-Internally, the implementation uses `Decimal` for balance arithmetic. I thought of converting them to integers and doing integer math, converting to decimal representation at boundaries, but this seemed like over-engineering and I wanted to spare the reader from that. Decimals should be safe so long as no higher precision numbers slip into the system, which the `Amount` struct being used for deserialization, should enforce.
+Internally, the implementation uses `Decimal` for balance arithmetic. I thought of converting input decimals to integers and doing integer math, converting back to decimal representation before output, but this seemed like over-engineering and I wanted to spare the reader from that.
+Decimals should be safe so long as no higher precision numbers slip into the system, which the `Amount` struct being used for deserialization, should enforce.
 
 The most important part of the implementation is in the `Transaction` trait and its implementations inside `src/transactions`.
 Each transaction type implements this trait in its own file in that directory.
@@ -39,7 +40,14 @@ pub trait Transaction {
 Basically, the implementations are not allowed to mutate the mutable references to `ledger` and `tx_history` unless they return `Ok`.
 This I could've done a better job of enforcing by splitting the `run` into 2 different functions: 1 that checks if the transaction can complete and returns its effect. And another function that commits the effect of the transaction into `ledger` and `tx_history`. Then `run` could've only had immutable references as inputs. This again felt like over-engineering so I went with the 1 function that takes `mutable` references and implementations make sure to only mutate if return type is `Ok`.
 
+Errors are handled by logging a warning and simply ignoring the transaction and moving to next one in line (as stated above, only `Ok` transactions write the ledger).
+This includes bad input. If a row in the CSV contains nonsense, we just ignore it and proceed to next one without halting the program.
+
+Input is read as a stream from the CSV file. The core processing function `process_records` in `src/main.rs` takes any iterable instead of assuming a stream or a file input, so the implementation could be adjusted to read any other type of input.
+
 ### AI use
 
 Agent conversation logs are in the `ai-chats` folder. There is additionally a script `render-logs.sh` that I asked Claude to produce to reformat and remove internal context from the raw log files.
+
+Additionally the test cases in `tests.rs` are mostly AI generated.
 
