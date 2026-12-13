@@ -3,7 +3,10 @@
 
 - Disputes are for deposits only.
 
-- After an account is locked it prevents these user actions: withdrawals and deposits.
+- After an account is locked it prevents these user actions: withdrawals and deposits, further disputes can still be done, resolved and charged back.
+
+- Every appeared client in the input stream is given an account in the output, regardless if they have a successful transaction or not
+    - Thinking here is that we trust the input to show only clients that exist on our platform
 
 - Account balance can go negative if a chargeback occurs on a deposit that was already withdrawn. Use case:
     1. stolen card used to deposit to platform: balance $10
@@ -51,3 +54,4 @@ Agent conversation logs are in the `ai-chats` folder. There is additionally a sc
 
 Additionally the test cases in `tests.rs` are mostly AI generated.
 
+Also, sample.csv was generated with following prompt to Claude: ```make the sample csv more complicated and combine in it various interesting scenarios from our tests, then manually check that the output looks correct after running it```
