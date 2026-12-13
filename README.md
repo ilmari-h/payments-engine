@@ -9,10 +9,10 @@
     - Thinking here is that we trust the input to show only clients that exist on our platform
 
 - Account balance can go negative if a chargeback occurs on a deposit that was already withdrawn. Use case:
-    1. stolen card used to deposit to platform: balance $10
-    2. stolen card does some trade and withdraws balance: balance $0
-    3. card owner disputes the deposit, balance $-10
-    4. credit card company does chargeback: user gets their \$10 back from the platform, balance \$-10, account locked and loss is recorded 
+    1. stolen card used to deposit to platform: balance `$10`
+    2. stolen card does some trade and withdraws balance: balance `$0`
+    3. card owner disputes the deposit, balance `$-10`
+    4. credit card company does chargeback: user gets their `$10` back from the platform, balance `$-10`, account locked and loss is recorded 
 
 
 ### Design choices
