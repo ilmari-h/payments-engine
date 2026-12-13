@@ -5,7 +5,7 @@
 
 - After an account is locked it prevents these user actions: withdrawals and deposits, further disputes can still be done, resolved and charged back.
 
-- Every appeared client in the input stream is given an account in the output, regardless if they have a successful transaction or not
+- Every appeared client in the input stream is given an account in the output, regardless if the transaction is ran successfully
     - Thinking here is that we trust the input to show only clients that exist on our platform
 
 - Account balance can go negative if a chargeback occurs on a deposit that was already withdrawn. Use case:
